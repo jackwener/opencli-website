@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom'
+
 export function Hero() {
   return (
     <section className="hero" id="hero">
@@ -17,8 +19,8 @@ export function Hero() {
           No site adapter required. Add reusable commands when a workflow repeats.
         </p>
         <p className="hero-desc">
-          Looking for an agent-browser alternative?{' '}
-          <a href="/docs/guide/agent-browser-alternative.html">Compare workflows and migrate →</a>
+          Comparing browser automation tools?{' '}
+          <Link to="/compare">OpenCLI vs browser-use, Playwright MCP &amp; agent-browser →</Link>
         </p>
         <div className="hero-actions">
           <a
@@ -61,20 +63,20 @@ export function Hero() {
               </div>
               <div className="terminal-line">
                 <span className="terminal-prompt">$</span>
-                <span className="terminal-cmd">opencli browser work open https://example.com</span>
+                <span className="terminal-cmd">opencli browser open https://example.com --session work</span>
               </div>
               <div className="terminal-line">
                 <span className="terminal-prompt">$</span>
-                <span className="terminal-cmd">opencli browser work state</span>
+                <span className="terminal-cmd">opencli browser state --session work</span>
               </div>
               <div className="terminal-line">
                 <span className="terminal-prompt">$</span>
-                <span className="terminal-cmd">opencli browser work extract</span>
+                <span className="terminal-cmd">opencli browser extract --session work</span>
               </div>
               <div className="terminal-line" style={{ marginTop: '0.5rem' }}>
                 <span className="terminal-prompt">$</span>
-                <span className="terminal-cmd">opencli bilibili hot -f json</span>
-                <span className="terminal-comment"> &nbsp;# reusable site command</span>
+                <span className="terminal-cmd">opencli bilibili hot --limit 5</span>
+                <span className="terminal-comment"> &nbsp;# deterministic JSON output</span>
               </div>
             </div>
           </div>

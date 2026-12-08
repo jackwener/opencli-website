@@ -35,7 +35,7 @@ function Steps() {
     { num: '01', title: 'Install', desc: 'One npm command. Works globally, instantly.', code: 'npm i -g @jackwener/opencli' },
     { num: '02', title: 'Bridge', desc: 'Load the Browser Bridge extension in Chrome. Auto-connects with zero config.', code: 'opencli doctor' },
     { num: '03', title: 'Login', desc: 'Just browse normally. OpenCLI reuses your existing logged-in sessions.', code: null },
-    { num: '04', title: 'Browse', desc: 'Open any website and inspect its state. No site adapter needed.', code: 'opencli browser work open https://example.com' },
+    { num: '04', title: 'Browse', desc: 'Open any website and inspect its state. No site adapter needed.', code: 'opencli browser open https://example.com --session work' },
   ]
 
   return (

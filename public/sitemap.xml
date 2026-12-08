@@ -4,11 +4,51 @@
     <loc>https://opencli.info/</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
+    <lastmod>2026-12-08</lastmod>
+  </url>
+  <url>
+    <loc>https://opencli.info/compare</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+    <lastmod>2026-12-08</lastmod>
+  </url>
+  <url>
+    <loc>https://opencli.info/use-cases</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+    <lastmod>2026-12-08</lastmod>
+  </url>
+  <url>
+    <loc>https://opencli.info/download</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <lastmod>2026-12-08</lastmod>
   </url>
   <url>
     <loc>https://opencli.info/plugins</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+    <lastmod>2026-12-08</lastmod>
+  </url>
+  <url>
+    <loc>https://opencli.info/plugins/github-trending</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://opencli.info/plugins/hot-digest</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://opencli.info/plugins/juejin</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://opencli.info/plugins/vk</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://opencli.info/blog</loc>
@@ -18,7 +58,7 @@
   <url>
     <loc>https://opencli.info/blog/opencli-emacs-for-agents</loc>
     <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <priority>0.75</priority>
     <lastmod>2026-04-05</lastmod>
   </url>
   <url>
@@ -34,6 +74,6 @@
   <url>
     <loc>https://opencli.info/docs/comparison.html</loc>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
   </url>
 </urlset>

@@ -35,6 +35,7 @@ jobs:
           repository: jackwener/opencli
           path: _opencli
           sparse-checkout: |
+            README.md
             docs
             package.json
             package-lock.json

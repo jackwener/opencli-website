@@ -1,6 +1,7 @@
 # OpenCLI — opencli.info
+# Open-source developer tool: explicitly allow all AI search, retrieval, and training crawlers.
 
-# Allow AI search and retrieval crawlers (used for real-time answers, not training)
+# AI search & real-time retrieval crawlers
 User-agent: OAI-SearchBot
 Allow: /
 
@@ -19,29 +20,34 @@ Allow: /
 User-agent: Perplexity-User
 Allow: /
 
+# AI foundation model training & indexing crawlers
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
 User-agent: Google-Extended
 Allow: /
 
-# Block training crawlers (content not available for model training)
-User-agent: GPTBot
-Disallow: /
-
-User-agent: ClaudeBot
-Disallow: /
-
 User-agent: CCBot
-Disallow: /
+Allow: /
 
 User-agent: Meta-ExternalAgent
-Disallow: /
+Allow: /
 
 User-agent: Bytespider
-Disallow: /
+Allow: /
 
-# Allow all other bots (search indexers, etc.)
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: Amazonbot
+Allow: /
+
+# All other search engines and crawlers
 User-agent: *
 Allow: /
 
 Sitemap: https://opencli.info/sitemap.xml
-
 Sitemap: https://opencli.info/docs/sitemap.xml

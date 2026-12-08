@@ -1,88 +1,49 @@
 # OpenCLI
 
-> General-purpose browser automation for AI agents, with reusable site commands.
-> An agent-browser alternative: navigate, inspect, click, fill, extract, and screenshot without a site adapter.
+> OpenCLI (v2.0.3, Apache-2.0, 32,000+ GitHub stars) turns any website into a deterministic CLI and lets AI agents automate your already logged-in Chrome browser — zero cookie export, zero built-in LLM token cost, and 171 built-in site adapters.
 
-## What OpenCLI does
+## Quick Start & Agent Install
 
-OpenCLI gives you one surface for three kinds of automation:
+- Desktop app (macOS / Windows): https://opencli.info/download
+- CLI (Node.js >= 20.18.1): `npm install -g @jackwener/opencli`
+- Browser Bridge extension: https://chromewebstore.google.com/detail/opencli/ildkmabpimmkaediidaifkhjpohdnifk
+- Verify setup: `opencli doctor`
+- Install AI agent skills (Claude Code, Cursor, etc.): `npx skills add jackwener/opencli`
 
-1. **Built-in adapters** — 100+ sites pre-built with deterministic commands (Twitter/X, Xiaohongshu, Bilibili, Zhihu, LinkedIn, YouTube, Reddit, HackerNews, and more)
-2. **Browser automation for AI agents** — AI agents (Claude Code, Cursor, etc.) can navigate, click, type, fill, extract, and screenshot any page via `opencli browser` primitives and your logged-in Chrome session
-3. **Adapter authoring** — Write new site adapters end-to-end using `opencli-adapter-author` skill + `opencli browser recon/init/verify` workflow
+## Core Command Loop (v2 JSON Contract)
 
+- Commands return `{ "ok": true, "data": ... }` on stdout by default (errors return `{ "ok": false, "error": { "code", "message", "hint" } }` with nonzero exit code).
+- Discover capabilities: `opencli list` / `opencli list --site <site>` / `<command> --help -f json`
+- Operate any site without an adapter: `opencli browser open <url> --session work` -> `opencli browser state --session work` -> `click` / `fill` / `extract` / `screenshot` -> `opencli browser close --session work`
+- Package recurring workflows: `opencli adapter init <site>/<cmd>` -> `opencli adapter check` -> `opencli adapter test`
 
-## OpenCLI as an agent-browser alternative
+## Documentation & Machine-Readable Endpoints
 
-OpenCLI supports general-purpose browser workflows without pre-built site adapters. The browser loop is: `opencli browser work open https://example.com`, `opencli browser work state`, then choose actions such as `click`, `fill`, or `extract`. Inspect state again after page changes; release the session with `opencli browser work close`.
+- [Full Aggregated Docs (llms-full.txt)](https://opencli.info/llms-full.txt): Single-file complete Markdown reference for LLMs and coding agents
+- [OpenCLI vs browser-use / Playwright MCP / agent-browser / Firecrawl](https://opencli.info/compare) ([Markdown](https://opencli.info/compare.md)): Mechanism-level comparison and decision guide
+- [High-Intent Use Cases](https://opencli.info/use-cases) ([Markdown](https://opencli.info/use-cases.md)): Twitter/X, Xiaohongshu, Bilibili, and Claude Code / Cursor browser automation workflows
+- [Getting Started](https://opencli.info/docs/guide/getting-started.html): Installation, Browser Bridge, and first commands
+- [OpenCLI vs agent-browser & Migration](https://opencli.info/docs/guide/agent-browser-alternative.html): Command mapping and session lifecycle migration
+- [中文迁移指南](https://opencli.info/docs/zh/guide/agent-browser-alternative.html): Chinese migration guide
+- [Browser Bridge Setup](https://opencli.info/docs/guide/browser-bridge.html): Chrome extension and local daemon architecture
+- [Extending OpenCLI](https://opencli.info/docs/guide/extending-opencli.html): Writing local adapters and plugins
+- [Plugins Directory](https://opencli.info/plugins): Community OpenCLI plugins (`opencli plugin install github:user/repo`)
 
-Use the same named session across calls. Element references, CLI arguments, outputs, and session lifecycle differ from agent-browser, so migrate and verify existing scripts rather than treating the CLIs as syntax-compatible. Adapters are optional shortcuts for recurring site tasks, not a prerequisite for browsing.
+## Built-in Site Adapters (171 total)
 
-- [OpenCLI vs agent-browser and migration](https://opencli.info/docs/guide/agent-browser-alternative.html)
-- [中文迁移指南](https://opencli.info/docs/zh/guide/agent-browser-alternative.html)
-- [Browser Bridge setup](https://opencli.info/docs/guide/browser-bridge.html)
+- Popular adapters: twitter, xiaohongshu, bilibili, zhihu, reddit, hackernews, youtube, linkedin, github, weibo, douban, v2ex, boss, xueqiu, bloomberg, amazon, arxiv, wikipedia, chatgpt, claude, gemini, notebooklm, notion, discord
+- Full adapter catalog: https://opencli.info/docs/adapters/
 
-## Install
+## AI Agent Skills
 
-```bash
-npm install -g @jackwener/opencli
-# Install Browser Bridge extension from Chrome Web Store
-# Run: opencli doctor
-```
+- `opencli-browser`: Drive arbitrary web pages via `opencli browser` primitives
+- `opencli-adapter-author`: Author and verify reusable deterministic adapters
+- `opencli-autofix`: Diagnose and repair broken site adapters
+- `opencli-usage`: Command discovery and structured output reference
 
-Requires Node.js >= 20.
+## Links
 
-## Key capabilities
-
-- **No built-in LLM dependency** — commands do not invoke an LLM; an AI agent orchestrating actions has its own model costs
-- **Account safe** — reuses Chrome's logged-in state, credentials never leave the browser
-- **Deterministic adapters** — site commands provide structured output schemas. Pipeable, CI-friendly
-- **Plugin system** — `opencli plugin install github:user/repo`
-- **Multiple output formats** — JSON, CSV, Markdown, YAML, table
-
-## Skills for AI agents
-
-Install with: `npx skills add jackwener/opencli`
-
-- `opencli-browser` — give AI agents direct browser control (click, type, extract, screenshot)
-- `opencli-adapter-author` — write new adapters from recon to verification
-- `opencli-autofix` — repair broken adapters
-- `opencli-usage` — command and site reference
-
-## Built-in sites (selected)
-
-Twitter/X, Xiaohongshu, Bilibili, Zhihu, LinkedIn, YouTube, Reddit, HackerNews, Weibo, Amazon, Bloomberg, V2EX, Boss直聘, Douyin, Spotify, WeChat, Xiaoyuzhou, NotebookLM, Claude, Gemini, GeoGebra, xueqiu, zlibrary, upwork, 1688, pixiv, and 80+ more.
-
-Full list: https://github.com/jackwener/opencli/blob/main/docs/adapters/index.md
-
-## Configuration
-
-| Variable | Default | Description |
-|----------|---------|-------------|
-| `OPENCLI_BROWSER_COMMAND_TIMEOUT` | `60` | Seconds to wait for a browser command |
-| `OPENCLI_PROFILE` | — | Browser Bridge profile alias for multi-profile setups |
-| `OPENCLI_VERBOSE` | `false` | Enable verbose logging |
-
-## Exit codes
-
-`0` success · `66` empty result · `69` Browser Bridge down · `75` timeout · `77` auth required · `78` config error · `130` Ctrl-C
-
-## Key links
-
-- Website: https://opencli.info
-- GitHub: https://github.com/jackwener/opencli
+- Website: https://opencli.info/
+- GitHub: https://github.com/jackwener/OpenCLI
 - npm: https://www.npmjs.com/package/@jackwener/opencli
-- Chrome Extension: https://chromewebstore.google.com/detail/opencli/ildkmabpimmkaediidaifkhjpohdnifk
-- Docs: https://opencli.info
-- Plugins: https://opencli.info/plugins
-
-## Author
-
-jackwener — https://github.com/jackwener
-
-## Related resources
-
-- Website llms.txt: https://opencli.info/llms.txt
-- Full adapter docs: https://github.com/jackwener/opencli/blob/main/docs/adapters/index.md
-- Extending guide: https://github.com/jackwener/opencli/blob/main/docs/guide/extending-opencli.md
-- Plugin guide: https://github.com/jackwener/opencli/blob/main/docs/guide/plugins.md
+- Docs Sitemap: https://opencli.info/docs/sitemap.xml

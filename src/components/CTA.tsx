@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { useFadeIn } from './useFadeIn'
 
 export function CTA() {
@@ -43,8 +44,12 @@ export function Footer() {
           <span>Apache-2.0 License</span>
         </div>
         <ul className="footer-links">
+          <li><Link to="/compare">Compare</Link></li>
+          <li><Link to="/use-cases">Use Cases</Link></li>
           <li><a href="/docs/">Documentation</a></li>
-          <li><a href="https://github.com/jackwener/opencli" target="_blank" rel="noopener">GitHub</a></li>
+          <li><a href="/llms.txt">llms.txt</a></li>
+          <li><a href="/llms-full.txt">llms-full.txt</a></li>
+          <li><a href="https://github.com/jackwener/OpenCLI" target="_blank" rel="noopener">GitHub</a></li>
           <li><a href="https://www.npmjs.com/package/@jackwener/opencli" target="_blank" rel="noopener">npm</a></li>
         </ul>
       </div>

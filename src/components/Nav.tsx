@@ -24,6 +24,8 @@ export function Nav() {
           ) : (
             <li><Link to="/" onClick={closeMenu}>Home</Link></li>
           )}
+          <li><Link to="/compare" onClick={closeMenu} className={location.pathname === '/compare' ? 'nav-link-active' : ''}>Compare</Link></li>
+          <li><Link to="/use-cases" onClick={closeMenu} className={location.pathname === '/use-cases' ? 'nav-link-active' : ''}>Use Cases</Link></li>
           <li><Link to="/plugins" onClick={closeMenu} className={location.pathname.startsWith('/plugins') ? 'nav-link-active' : ''}>Plugins</Link></li>
           <li><Link to="/blog" onClick={closeMenu} className={location.pathname.startsWith('/blog') ? 'nav-link-active' : ''}>Blog</Link></li>
           <li><a href="/docs/" onClick={closeMenu}>Docs</a></li>

@@ -1,0 +1,320 @@
+# OpenCLI — Full Reference for LLMs & Coding Agents (v2.0.3)
+
+> Canonical URL: https://opencli.info/llms-full.txt
+> Repository: https://github.com/jackwener/OpenCLI (32,000+ GitHub stars, Apache-2.0)
+> Index: https://opencli.info/llms.txt
+
+## 1. Overview & Architecture
+
+OpenCLI is an open-source, general-purpose browser automation CLI and site-adapter runtime for humans and AI agents (Claude Code, Cursor, Codex, etc.).
+It connects to your already logged-in Chrome/Chromium browser via a lightweight Browser Bridge Chrome extension and a local daemon (`127.0.0.1:19825`). Credentials and cookies stay inside local Chrome.
+
+OpenCLI provides three unified workflows:
+1. **171+ built-in deterministic site adapters**: Fast, schema-backed commands (e.g., `opencli bilibili hot --limit 5`, `opencli twitter search "AI" --limit 5`) returning structured JSON in seconds with zero built-in LLM token cost.
+2. **General-purpose browser primitives (`opencli browser`)**: Navigate, inspect DOM/interactive state, click, fill forms, capture static network traces, extract content, and take screenshots on any website without an adapter.
+3. **Adapter authoring & plugin distribution**: Convert any recurring browser workflow into a reusable local adapter (`opencli adapter init|check|test`) or shareable plugin (`opencli plugin install github:user/repo`).
+
+## 2. Installation & Verification
+
+```bash
+# Option A (macOS / Windows desktop): Download OpenCLIApp from https://opencli.info/download
+
+# Option B (npm global CLI, requires Node.js >= 20.18.1):
+npm install -g @jackwener/opencli
+
+# Install Browser Bridge Chrome extension:
+# https://chromewebstore.google.com/detail/opencli/ildkmabpimmkaediidaifkhjpohdnifk
+
+# Verify Chrome Bridge & daemon connectivity:
+opencli doctor
+
+# Install AI agent skills (Claude Code, Cursor, etc.):
+npx skills add jackwener/opencli
+```
+
+## 3. Agent Command Contract & Core Browser Loop
+
+- Default output is JSON: `{ "ok": true, "data": ... }` on stdout; failures emit `{ "ok": false, "error": { "code", "message", "hint" } }` with nonzero exit code; logs go to stderr.
+- Supported `--format` / `-f` options: `json`, `yaml`, `csv`, `md`, `table`.
+- Exit codes: `0` success, `66` empty result, `69` Browser Bridge down, `75` timeout, `77` auth required, `78` config error, `130` Ctrl-C.
+
+```bash
+# Capability discovery
+opencli list
+opencli list --site github
+opencli hackernews top --help -f json
+
+# Named-session browser automation on any webpage
+opencli browser open https://example.com --session work
+opencli browser state --session work
+opencli browser click 12 --session work
+opencli browser fill "#search" "OpenCLI" --session work
+opencli browser network --static --session work
+opencli browser extract --session work
+opencli browser screenshot /tmp/page.png --session work
+opencli browser close --session work
+
+# Multi-profile Chrome management
+opencli profile list
+opencli profile rename <contextId> work
+opencli profile use work
+```
+
+## 4. Environment Configuration
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `OPENCLI_BROWSER_COMMAND_TIMEOUT` | `60` | Seconds to wait for a browser command |
+| `OPENCLI_PROFILE` | — | Browser Bridge profile alias for multi-profile Chrome |
+| `OPENCLI_VERBOSE` | `false` | Enable verbose diagnostic logging |
+| `OPENCLI_CLOSE_OWNED_TAB` | `0` | Close owned temporary browser tab after one-shot adapter completion |
+
+---
+
+# OpenCLI vs browser-use, Playwright MCP, agent-browser, and Firecrawl
+
+> OpenCLI combines 170+ deterministic site adapters with general-purpose browser primitives over your already logged-in Chrome session — zero cookie export, zero built-in LLM token overhead per action, and structured JSON output by default.
+
+Canonical page: https://opencli.info/compare
+
+## Mechanism-by-mechanism comparison
+
+| Dimension | OpenCLI | browser-use | Playwright MCP | agent-browser | Firecrawl |
+| --- | --- | --- | --- | --- | --- |
+| **Core architecture** | Local CLI + Chrome Browser Bridge extension + 170+ deterministic site adapters | Python/Cloud LLM-in-the-loop autonomous browser agent | MCP server exposing Playwright browser tools over stdio/SSE | Headless browser CLI primitives for agent bash loops | Hosted cloud web scraping & crawling REST API |
+| **Logged-in Chrome session reuse** | Native real-time reuse via Chrome extension; cookies never leave Chrome | Manual browser profile or CDP attachment required | Fresh isolated context by default; profile/CDP setup manual | Isolated headless session by default; cookies injected manually | No direct access to your local logged-in browser session |
+| **Built-in LLM token cost** | None (commands & primitives run deterministically; caller agent reasons only when needed) | High (LLM vision/DOM call on each navigation step) | Medium–High (large accessibility snapshots passed through MCP context) | Low–Medium (compact snapshots; caller agent orchestrates every click) | API credits per page / extract call (optional LLM extraction) |
+| **Pre-built site adapters** | 170+ built-in adapters (Twitter/X, Xiaohongshu, Bilibili, Zhihu, Reddit, GitHub, LinkedIn, etc.) | None (general browsing per task) | None (low-level browser tools only) | None (general browser primitives only) | Generic page-to-Markdown & schema extraction |
+| **General-purpose unknown sites** | Yes — opencli browser open/state/click/fill/extract/screenshot | Yes — strong on arbitrary multi-step visual flows | Yes — full Playwright DOM/accessibility control | Yes — compact CLI observe-act loop | Read-only scraping & crawling (not interactive logged-in apps) |
+| **Structured output contract** | Default JSON envelope { ok, data } + YAML, CSV, Markdown, table | Free-form / Pydantic agent output | MCP tool text/JSON blocks | CLI text / JSON snapshots | Markdown / JSON API responses |
+| **Best fit** | Authenticated sites, recurring workflows, Claude Code / Cursor shell agents, global + Chinese platforms | Fully autonomous open-ended exploration on unfamiliar UIs | MCP-only clients needing standard Playwright test/browser control | Stateless CI/headless browser scripting without Chrome extension | High-volume public web crawling into RAG Markdown at cloud scale |
+
+## How does OpenCLI compare to browser-use, Playwright MCP, agent-browser, and Firecrawl?
+
+Choose OpenCLI when your AI agent needs fast, deterministic access to logged-in sites or recurring workflows without burning LLM tokens on every click. OpenCLI connects directly to your existing Chrome session and pairs 170+ built-in site adapters with general-purpose browser primitives.
+
+```bash
+npm install -g @jackwener/opencli
+opencli doctor
+opencli twitter search "AI agents" --limit 5
+opencli browser open https://example.com --session research && opencli browser state --session research
+```
+
+```json
+{
+  "ok": true,
+  "data": [
+    { "author": "@dev", "text": "Automating logged-in Chrome with OpenCLI...", "likes": 142 }
+  ]
+}
+```
+
+## When should you choose OpenCLI over Playwright MCP or browser-use?
+
+Pick OpenCLI when login sessions, anti-bot friction, or token efficiency matter. A single deterministic adapter command returns structured JSON in seconds with zero built-in LLM calls, whereas MCP snapshot loops or vision agents spend tens of seconds and thousands of tokens navigating the same page.
+
+```bash
+opencli list --site bilibili
+opencli bilibili hot --limit 5
+opencli adapter check github/search
+```
+
+```json
+{
+  "ok": true,
+  "data": {
+    "commands": ["bilibili/hot", "bilibili/search", "bilibili/subtitle", "bilibili/user-videos"],
+    "total": 12
+  }
+}
+```
+
+## When are browser-use, Playwright MCP, agent-browser, or Firecrawl a better fit?
+
+Use Firecrawl for large-scale public web crawling in the cloud without a desktop Chrome instance. Use Playwright MCP or agent-browser for ephemeral headless CI sandboxes where installing a Chrome extension is impossible, and browser-use for autonomous visual exploration on unauthenticated UIs.
+
+```bash
+# OpenCLI also handles arbitrary pages via named sessions
+opencli browser open https://news.ycombinator.com --session hn
+opencli browser state --session hn
+opencli browser extract --session hn
+opencli browser close --session hn
+```
+
+```json
+{
+  "ok": true,
+  "data": { "session": "hn", "title": "Hacker News", "elements": 30 }
+}
+```
+
+## Frequently asked questions
+
+### How do I install OpenCLI?
+
+For macOS and Windows desktop users, download OpenCLIApp from https://opencli.info/download, which bundles the runtime and system tray manager. For CLI-only, Linux, or CI environments (Node.js >= 20.18.1), run `npm install -g @jackwener/opencli`, install the OpenCLI Browser Bridge extension from the Chrome Web Store, and verify with `opencli doctor`.
+
+### Is reusing my logged-in Chrome session safe?
+
+Yes. OpenCLI never asks for your passwords, OAuth secrets, or exported cookie files. The Browser Bridge Chrome extension runs locally and communicates exclusively with a local daemon on 127.0.0.1:19825, so credentials remain inside your local Chrome profile.
+
+### How does OpenCLI integrate with Claude Code, Cursor, and MCP agents?
+
+Run `npx skills add jackwener/opencli` to install the opencli-browser, opencli-adapter-author, opencli-autofix, and opencli-usage skills. Claude Code, Cursor, and other coding agents invoke `opencli` directly through their bash/shell tool and receive compact `{ "ok": true, "data": ... }` JSON envelopes without MCP server setup overhead.
+
+### Does OpenCLI require an LLM API key or charge token costs?
+
+No. OpenCLI is 100% open source (Apache-2.0) and has zero built-in LLM inference. Both built-in site adapters and `opencli browser` primitives run deterministically at zero model cost; only an external AI agent orchestrating multi-step browser tasks uses its own model tokens.
+
+### Can OpenCLI automate websites without a pre-built adapter?
+
+Yes. Use `opencli browser open <url> --session <name>`, `state`, `click`, `fill`, `extract`, `network --static`, and `screenshot` to operate any website through your logged-in Chrome. When a task repeats, package it into a reusable adapter with `opencli adapter init|check|test`.
+
+### How do I create or share my own OpenCLI site adapter?
+
+Run `opencli adapter init <site>/<command>` to scaffold a local adapter in `~/.opencli/clis/`, validate it with `opencli adapter check` and `opencli adapter test`, or publish reusable command bundles as plugins installed via `opencli plugin install github:user/repo`.
+
+### Which operating systems and browsers are supported?
+
+OpenCLI runs on macOS, Windows, and Linux (Node.js >= 20.18.1), connecting to Google Chrome or Chromium via the OpenCLI Browser Bridge extension. OpenCLIApp provides native installers for macOS (Apple Silicon) and Windows (x64).
+
+
+---
+
+# OpenCLI Use Cases — Twitter/X, Xiaohongshu, Bilibili & AI Agent Browser Automation
+
+> Direct, copy-ready OpenCLI workflows powered by 170+ built-in site adapters and general-purpose Chrome browser primitives.
+
+Canonical page: https://opencli.info/use-cases
+
+## How do I automate Twitter / X from the terminal or an AI agent with OpenCLI?
+
+Use OpenCLI's built-in Twitter/X adapter to fetch timelines, bookmarks, search results, and trending topics through your already logged-in Chrome tab — no paid X API keys or manual cookie exports required. Every command returns structured JSON by default.
+
+```bash
+npm install -g @jackwener/opencli
+opencli doctor
+opencli twitter timeline --limit 10
+opencli twitter search "AI agents" --limit 5
+opencli twitter bookmarks --limit 10
+```
+
+```json
+{
+  "ok": true,
+  "data": [
+    { "id": "189...", "author": "@dev", "text": "Turn any website into a deterministic CLI...", "likes": 328 }
+  ]
+}
+```
+
+Documentation: https://opencli.info/docs/adapters/browser/twitter.html
+
+## How do I search and read Xiaohongshu (小红书) via CLI with OpenCLI?
+
+Run OpenCLI's built-in Xiaohongshu adapter against your logged-in Chrome session to search notes, browse feeds, inspect user profiles, and extract structured content in JSON, YAML, or Markdown — avoiding fragile cookie extraction and repetitive manual scraping.
+
+```bash
+npm install -g @jackwener/opencli
+opencli xiaohongshu search "AI Agent" --limit 10
+opencli xiaohongshu feed --limit 10
+opencli list --site xiaohongshu
+```
+
+```json
+{
+  "ok": true,
+  "data": [
+    { "title": "Claude Code + OpenCLI 自动化工作流", "author": "dev_note", "likes": 612 }
+  ]
+}
+```
+
+Documentation: https://opencli.info/docs/adapters/browser/xiaohongshu.html
+
+## How do I fetch Bilibili videos, subtitles, and trending feeds from CLI?
+
+OpenCLI's built-in Bilibili adapter lets developers and AI agents pull hot lists, search videos, retrieve subtitles, and read favorites in one command. Structured JSON output pipes cleanly into shell scripts or LLM summarization workflows.
+
+```bash
+npm install -g @jackwener/opencli
+opencli bilibili hot --limit 5
+opencli bilibili search "AI Agent" --limit 10
+opencli bilibili subtitle BV1ABcsztEcY
+```
+
+```json
+{
+  "ok": true,
+  "data": [
+    { "bvid": "BV1ABcsztEcY", "title": "OpenCLI Walkthrough", "author": "UP", "views": 128400 }
+  ]
+}
+```
+
+Documentation: https://opencli.info/docs/adapters/browser/bilibili.html
+
+## How do Claude Code and Cursor automate logged-in websites with OpenCLI?
+
+Install OpenCLI and its agent skills (`npx skills add jackwener/opencli`) so Claude Code, Cursor, or any shell-capable coding agent can drive your logged-in Chrome via deterministic JSON commands — without exposing raw passwords, writing Playwright boilerplate, or configuring MCP servers.
+
+```bash
+# 1. Install OpenCLI + skills for Claude Code / Cursor
+npm install -g @jackwener/opencli
+npx skills add jackwener/opencli
+opencli doctor
+
+# 2. Agent observe-act loop on any website (no adapter needed)
+opencli browser open https://github.com/trending --session research
+opencli browser state --session research
+opencli browser extract --session research
+opencli browser close --session research
+
+# 3. Package a repeated flow into a reusable adapter
+opencli adapter init mysite/report
+opencli adapter check mysite/report
+opencli adapter test mysite/report
+```
+
+```json
+{
+  "ok": true,
+  "data": { "session": "research", "url": "https://github.com/trending", "interactiveElements": 42 }
+}
+```
+
+Documentation: https://opencli.info/docs/guide/agent-browser-alternative.html
+
+---
+
+## Built-in Browser Adapters Index (171 sites)
+
+`12306`, `1688`, `1point3acres`, `36kr`, `51job`, `aibase`, `amazon`, `apple-podcasts`, `archive`, `arxiv`, `autohome`, `baidu-scholar`, `band`, `barchart`, `bbc`, `bilibili`, `binance`, `bloomberg`, `bluesky`, `booking`, `boss`, `brave`, `chaoxing`, `chatgpt`, `chess`, `claude`, `cnki`, `coingecko`, `confluence`, `coupang`, `crates`, `ctrip`, `dblp`, `deepseek`, `defillama`, `devto`, `dianping`, `dictionary`, `dockerhub`, `dongchedi`, `douban`, `doubao`, `douyin`, `dribbble`, `duckduckgo`, `eastmoney`, `endoflife`, `facebook`, `flathub`, `flomo`, `gemini`, `geogebra`, `gitee`, `github`, `github-trending`, `gmail`, `google`, `google-scholar`, `goproxy`, `gov-law`, `gov-policy`, `grok`, `guazi`, `hackernews`, `hf`, `hltv`, `homebrew`, `huodongxing`, `hupu`, `imdb`, `indeed`, `instagram`, `jd`, `jianyu`, `jike`, `jimeng`, `jira`, `juejin`, `ke`, `kimi`, `lesswrong`, `lichess`, `linkedin`, `linkedin-learning`, `linux-do`, `lobsters`, `maimai`, `manus`, `maven`, `mdn`, `medium`, `mercury`, `midjourney`, `minimax`, `mubu`, `notebooklm`, `nowcoder`, `npm`, `nuget`, `nvd`, `oeis`, `ones`, `openalex`, `openfda`, `openreview`, `osv`, `packagist`, `paperreview`, `pinduoduo`, `pinterest`, `pixiv`, `powerchina`, `producthunt`, `proton`, `pubmed`, `pypi`, `quark`, `qwen`, `reddit`, `rednote`, `rest-countries`, `reuters`, `rfc`, `rubygems`, `semanticscholar`, `sinablog`, `sinafinance`, `slock`, `smzdm`, `spotify`, `stackoverflow`, `steam`, `substack`, `suno`, `taobao`, `tdx`, `ths`, `tieba`, `tiktok`, `toutiao`, `trip`, `tvmaze`, `twitter`, `uisdc`, `uiverse`, `upwork`, `v2ex`, `wanfang`, `web`, `wechat-channels`, `weibo`, `weixin`, `weread`, `weread-official`, `wikidata`, `wikipedia`, `wttr`, `xianyu`, `xiaoe`, `xiaohongshu`, `xiaoyuzhou`, `xueqiu`, `yahoo`, `yahoo-finance`, `yollomi`, `youdao`, `youtube`, `yuanbao`, `zhihu`, `zlibrary`, `zsxq`
+
+Adapter documentation URL pattern: `https://opencli.info/docs/adapters/browser/<site>.html`
+
+---
+
+## Command migration reference
+
+The agent-browser examples below follow its [upstream README](https://github.com/vercel-labs/agent-browser#quick-start). Element references are specific to each tool's current page snapshot.
+
+| Task | agent-browser | OpenCLI |
+|------|---------------|---------|
+| Navigate | `agent-browser open https://example.com` | `opencli browser --session work open https://example.com` |
+| Inspect interactive elements | `agent-browser snapshot` | `opencli browser --session work state` |
+| Click an observed element | `agent-browser click @e2` | `opencli browser --session work click 2` |
+| Fill an input | `agent-browser fill "#email" "test@example.com"` | `opencli browser --session work fill "#email" "test@example.com"` |
+| Press a key | `agent-browser press Enter` | `opencli browser --session work keys Enter` |
+| Read page content | `agent-browser get text body` | `opencli browser --session work extract` |
+| Take a screenshot | `agent-browser screenshot page.png` | `opencli browser --session work screenshot page.png` |
+| Run page JavaScript | `agent-browser eval "document.title"` | `opencli browser --session work eval "document.title"` |
+| End the session | `agent-browser close` | `opencli browser --session work close` |
+
+Use `opencli browser --help` and `opencli browser work <command> --help` for current options. Do not copy `@e2` into OpenCLI or assume reference `2` identifies the same element in both tools.
+
+## When are adapters useful?
+
+If an agent needs a site's trending posts every day, `opencli bilibili hot -f json` can replace repeated browser exploration with one structured command. If the site has no adapter, the agent can still browse it immediately. Add an adapter when the workflow benefits from a reusable interface.
+
+See [Getting Started](./getting-started), [the broader tool comparison](../comparison), and [Extending OpenCLI](./extending-opencli).
