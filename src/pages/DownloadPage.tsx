@@ -170,7 +170,13 @@ async function fetchLatestDownload(): Promise<DownloadInfo | null> {
   return null
 }
 
-function PlatformDownloadCard({ download }: { download: PlatformDownload }) {
+function PlatformDownloadCard({
+  download,
+  onDownload,
+}: {
+  download: PlatformDownload
+  onDownload: (label: string) => void
+}) {
   return (
     <div className="download-platform-card">
       <div className="download-platform-head">
@@ -185,6 +191,7 @@ function PlatformDownloadCard({ download }: { download: PlatformDownload }) {
         href={download.asset.browser_download_url}
         className="download-primary-button"
         download
+        onClick={() => onDownload(download.label)}
       >
         <span className="download-primary-icon">↓</span>
         Download for {download.label}
@@ -202,6 +209,7 @@ export function DownloadPage() {
   const [info, setInfo] = useState<DownloadInfo | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [downloadedFor, setDownloadedFor] = useState<string | null>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -257,9 +265,36 @@ export function DownloadPage() {
                 </div>
 
                 <div className="download-platform-grid">
-                  {info.mac && <PlatformDownloadCard download={info.mac} />}
-                  {info.windows && <PlatformDownloadCard download={info.windows} />}
+                  {info.mac && <PlatformDownloadCard download={info.mac} onDownload={setDownloadedFor} />}
+                  {info.windows && <PlatformDownloadCard download={info.windows} onDownload={setDownloadedFor} />}
                 </div>
+
+                {downloadedFor && (
+                  <div className="download-star-nudge" role="status">
+                    <div className="download-star-nudge-text">
+                      <strong>Downloading OpenCLIApp for {downloadedFor}…</strong>
+                      <span>While it installs, consider starring OpenCLI on GitHub to support the project.</span>
+                    </div>
+                    <div className="download-star-nudge-actions">
+                      <a
+                        href="https://github.com/jackwener/OpenCLI"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="download-star-btn"
+                      >
+                        ★ Star on GitHub
+                      </a>
+                      <button
+                        type="button"
+                        className="download-star-dismiss"
+                        onClick={() => setDownloadedFor(null)}
+                        aria-label="Dismiss"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  </div>
+                )}
 
                 {error && <div className="download-warning">{error}</div>}
               </>
